@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notre budget</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#1b2a3a;--paper:#f2f5f4;--card:#fff;--line:#d3dcd8;--mute:#66756f;--in:#1d7a5a;--out:#c2413a;--gold:#e0a526}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 'Instrument Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);padding-bottom:90px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
+.top h1{font:500 20px 'Fraunces',Georgia,serif;text-transform:capitalize;min-width:9em;text-align:center}
+.ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.ib:hover{background:var(--ink);color:#fff}
+.hero{padding:22px 0 20px;border-bottom:2px solid var(--ink)}
+.hero small{color:var(--mute)}
+.big{font:700 clamp(44px,12vw,68px)/1.05 'Fraunces',Georgia,serif;letter-spacing:-.02em}
+.big.neg{color:var(--out)}
+.bar{height:12px;border-radius:6px;background:#cfe7dd;margin:16px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--out);border-radius:6px 0 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:22px 0;border-bottom:1px solid var(--line)}
+@media(max-width:620px){.cols{grid-template-columns:1fr}}
+h2{font:500 16px 'Fraunces',Georgia,serif;margin-bottom:10px}
+.cat{margin-bottom:9px}
+.cat div{display:flex;justify-content:space-between;gap:8px}
+.cat span{color:var(--mute)}
+.cat u{display:block;height:5px;background:var(--ink);border-radius:3px;margin-top:3px;opacity:.85}
+.pp{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dotted var(--line)}
+.pp:last-child{border:0}
+.pp span{color:var(--mute);font-size:13px}
+.bt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 6px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;background:none;padding:6px 12px;border-radius:16px;color:var(--mute)}
+.tabs button.on{background:var(--ink);color:#fff}
+.fix{border:1px dashed var(--ink);background:none;border-radius:16px;padding:6px 12px;font-size:13px}
+.row{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 2px}
+.row:hover{background:#e8eeeb}
+.row .d{color:var(--mute);font-size:13px}
+.row .s{display:block;color:var(--mute);font-size:12.5px}
+.row .a{font-weight:600;font-variant-numeric:tabular-nums}
+.a.in{color:var(--in)}.a.out{color:var(--out)}
+.empty{padding:34px 0;text-align:center;color:var(--mute)}
+.fab{position:fixed;right:20px;bottom:20px;height:54px;padding:0 22px;border:0;border-radius:27px;background:var(--ink);color:#fff;font-weight:600;box-shadow:0 6px 18px #1b2a3a55}
+.gear{position:fixed;left:20px;bottom:20px;width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px}
+dialog{border:0;border-radius:14px;padding:0;width:min(440px,94vw);max-height:92vh;color:var(--ink)}
+dialog::backdrop{background:#1b2a3a88}
+form{padding:20px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input,select{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg label{display:block}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:9px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.seg input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.acts button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 14px}
+.acts .p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.acts .d{color:var(--out);margin-right:auto}
+.rr{display:grid;grid-template-columns:1fr 90px 32px;gap:6px;align-items:center;font-size:13px}
+.hint{font-size:12px;color:var(--mute)}
+#dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9aa;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="ib" onclick="mv(-1)" aria-label="Mois précédent">‹</button>
+    <h1 id="mt"></h1>
+    <button class="ib" onclick="mv(1)" aria-label="Mois suivant">›</button>
+  </div>
+  <section class="hero">
+    <small>Il reste ce mois-ci</small>
+    <div class="big" id="left"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="meta"><span><b id="out"></b> dépensés</span><span><b id="inn"></b> de revenus</span><span>Solde cumulé <b id="cum"></b></span></div>
+  </section>
+  <div class="cols">
+    <section><h2>Où part l'argent</h2><div id="cats"></div></section>
+    <section><h2>Qui paie, qui gagne</h2><div id="who"></div></section>
+  </div>
+  <div class="bt">
+    <div class="tabs" id="tabs"></div>
+    <button class="fix" id="fix" onclick="applyRec()" hidden></button>
+  </div>
+  <div id="list"></div>
+</div>
+<button class="gear" onclick="openSet()" aria-label="Réglages">⚙</button>
+<button class="fab" onclick="openTx()">+ Ajouter</button>
+
+<dialog id="dtx"><form onsubmit="saveTx(event)">
+  <div class="seg"><label><input type="radio" name="type" value="out" checked onchange="fillCats()"><span>Dépense</span></label><label><input type="radio" name="type" value="in" onchange="fillCats()"><span>Revenu</span></label></div>
+  <label>Montant (€)<input name="amount" inputmode="decimal" required placeholder="0,00"></label>
+  <label>Libellé<input name="label" placeholder="Ex : courses, loyer, salaire…"></label>
+  <label>Catégorie<select name="cat"></select></label>
+  <label>Pour<select name="who"></select></label>
+  <label>Date<input name="date" type="date" required></label>
+  <label id="recl" style="grid-auto-flow:column;justify-content:start;align-items:center;gap:8px"><input type="checkbox" name="rec" style="width:auto"> Répéter chaque mois (charge fixe)</label>
+  <div class="acts"><button type="button" class="d" id="del" onclick="delTx()">Supprimer</button><button type="button" onclick="dtx.close()">Annuler</button><button class="p">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dset"><form onsubmit="saveSet(event)">
+  <label>Prénom 1<input id="p0"></label><label>Prénom 2<input id="p1"></label>
+  <label>Catégories de dépenses (séparées par des virgules)<input id="co"></label>
+  <label>Catégories de revenus<input id="ci"></label>
+  <div><h2>Charges fixes mensuelles</h2><div id="recs"></div></div>
+  <div><h2><span id="dot"></span>Synchroniser nos deux téléphones</h2>
+    <p class="hint">Crée un dépôt GitHub privé, puis un token (Contents : lecture/écriture sur ce dépôt). Saisis les mêmes valeurs sur chaque appareil.</p>
+    <label>Compte GitHub<input id="so"></label><label>Dépôt<input id="sr"></label><label>Token<input id="st" type="password"></label></div>
+  <div class="acts"><button type="button" onclick="exp()">Exporter</button><button type="button" onclick="imp.click()">Importer</button><button type="button" onclick="dset.close()">Fermer</button><button class="p">Enregistrer</button></div>
+  <input type="file" id="imp" accept=".json" hidden onchange="doImp(event)">
+</form></dialog>
+
+<script>
+const $=id=>document.getElementById(id),fm=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const def=()=>({people:['Anthony','Épouse'],catsIn:['Salaire','Allocations','Autre revenu'],catsOut:['Logement','Courses','Transport','Factures','Loisirs','Santé','Enfants','Épargne','Autre'],tx:[],rec:[],updated:0});
+const gid=()=>Math.random().toString(36).slice(2,10);
+let D;try{D={...def(),...JSON.parse(localStorage.getItem('budget_v1'))}}catch{D=def()}
+let mk=new Date().toISOString().slice(0,7),filt='all',eid=null;
+const dtx=$('dtx'),dset=$('dset'),imp=$('imp');
+const WHO=()=>({p0:D.people[0],p1:D.people[1],c:'Commun'});
+const keep=()=>localStorage.setItem('budget_v1',JSON.stringify(D));
+function save(){D.updated=Date.now();keep();schedulePush();render()}
+const mv=n=>{const[y,m]=mk.split('-').map(Number),d=new Date(y,m-1+n,1);mk=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()};
+const sum=(a,t)=>a.filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0);
+const missing=()=>D.rec.filter(r=>!D.tx.some(t=>t.recId===r.id&&t.date.startsWith(mk)));
+
+function render(){
+  const[y,m]=mk.split('-');$('mt').textContent=new Date(y,m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const mt=D.tx.filter(t=>t.date.startsWith(mk)),inn=sum(mt,'in'),out=sum(mt,'out'),left=inn-out;
+  const cum=D.tx.filter(t=>t.date.slice(0,7)<=mk).reduce((s,t)=>s+(t.type==='in'?t.amount:-t.amount),0);
+  $('left').textContent=fm(left);$('left').className='big'+(left<0?' neg':'');
+  $('bar').style.width=(inn>0?Math.min(100,out/inn*100):out>0?100:0)+'%';
+  $('out').textContent=fm(out);$('inn').textContent=fm(inn);$('cum').textContent=fm(cum);
+  const g={};mt.filter(t=>t.type==='out').forEach(t=>g[t.cat]=(g[t.cat]||0)+t.amount);
+  const gs=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+  $('cats').innerHTML=gs.length?gs.map(([c,v])=>`<div class="cat"><div><b>${esc(c)}</b><span>${fm(v)} · ${Math.round(v/out*100)}%</span></div><u style="width:${v/gs[0][1]*100}%"></u></div>`).join(''):'<p class="hint">Aucune dépense ce mois-ci.</p>';
+  const W=WHO();
+  $('who').innerHTML=Object.keys(W).map(k=>{const a=mt.filter(t=>t.who===k);return `<div class="pp"><b>${esc(W[k])}</b><span>+${fm(sum(a,'in'))} · −${fm(sum(a,'out'))}</span></div>`}).join('');
+  $('tabs').innerHTML=[['all','Tout'],['in','Revenus'],['out','Dépenses']].map(([k,l])=>`<button class="${filt===k?'on':''}" onclick="filt='${k}';render()">${l}</button>`).join('');
+  const ms=missing();$('fix').hidden=!ms.length;$('fix').textContent='↻ Ajouter les charges fixes ('+ms.length+')';
+  const rows=mt.filter(t=>filt==='all'||t.type===filt).sort((a,b)=>b.date.localeCompare(a.date));
+  $('list').innerHTML=rows.length?rows.map(t=>`<button class="row" onclick="openTx('${t.id}')"><span class="d">${t.date.slice(8)}/${t.date.slice(5,7)}</span><span>${esc(t.label||t.cat)}<span class="s">${esc(t.cat)} · ${esc(W[t.who])}${t.recId?' · fixe':''}</span></span><span class="a ${t.type}">${t.type==='in'?'+':'−'}${fm(t.amount)}</span></button>`).join(''):'<p class="empty">Rien ici pour l’instant. Appuie sur « Ajouter » pour noter un revenu ou une dépense.</p>';
+}
+
+function fillCats(sel){const f=dtx.querySelector('form'),t=f.type.value,L=t==='in'?D.catsIn:D.catsOut;f.cat.innerHTML=L.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('')}
+function openTx(id){
+  eid=id||null;const f=dtx.querySelector('form'),W=WHO(),t=D.tx.find(x=>x.id===id);
+  f.who.innerHTML=Object.keys(W).map(k=>`<option value="${k}">${esc(W[k])}</option>`).join('');
+  const today=new Date().toISOString().slice(0,10);
+  f.type.value=t?t.type:'out';fillCats(t&&t.cat);
+  f.amount.value=t?String(t.amount).replace('.',','):'';f.label.value=t?t.label:'';f.who.value=t?t.who:'c';
+  f.date.value=t?t.date:(today.startsWith(mk)?today:mk+'-01');f.rec.checked=false;
+  $('recl').style.display=t?'none':'grid';$('del').hidden=!t;dtx.showModal();
+}
+function saveTx(e){
+  e.preventDefault();const f=e.target,amount=parseFloat(String(f.amount.value).replace(',','.'));
+  if(!(amount>0))return;
+  const o={type:f.type.value,amount:Math.round(amount*100)/100,label:f.label.value.trim(),cat:f.cat.value,who:f.who.value,date:f.date.value};
+  if(eid){Object.assign(D.tx.find(x=>x.id===eid),o)}
+  else{const n={id:gid(),...o};
+    if(f.rec.checked){const r={id:gid(),type:o.type,amount:o.amount,label:o.label,cat:o.cat,who:o.who,day:Math.min(28,+o.date.slice(8))};D.rec.push(r);n.recId=r.id}
+    D.tx.push(n)}
+  dtx.close();save();
+}
+function delTx(){if(eid&&confirm('Supprimer cette ligne ?')){D.tx=D.tx.filter(x=>x.id!==eid);dtx.close();save()}}
+function applyRec(){missing().forEach(r=>D.tx.push({id:gid(),type:r.type,amount:r.amount,label:r.label,cat:r.cat,who:r.who,date:mk+'-'+String(r.day).padStart(2,'0'),recId:r.id}));save()}
+
+function openSet(){
+  $('p0').value=D.people[0];$('p1').value=D.people[1];$('co').value=D.catsOut.join(', ');$('ci').value=D.catsIn.join(', ');
+  const s=SY();$('so').value=s.owner||'';$('sr').value=s.repo||'';$('st').value=s.token||'';
+  renderRecs();dset.showModal();
+}
+function renderRecs(){
+  $('recs').innerHTML=D.rec.length?D.rec.map(r=>`<div class="rr"><span>${esc(r.label||r.cat)} <small class="hint">${r.type==='in'?'revenu':'dépense'}, le ${r.day}</small></span><input value="${String(r.amount).replace('.',',')}" onchange="recAmt('${r.id}',this.value)" inputmode="decimal"><button type="button" class="ib" style="width:30px;height:30px;font-size:14px" onclick="recDel('${r.id}')" aria-label="Supprimer">✕</button></div>`).join(''):'<p class="hint">Aucune. Coche « Répéter chaque mois » en ajoutant une ligne.</p>';
+}
+function recAmt(id,v){const a=parseFloat(String(v).replace(',','.'));if(a>0){D.rec.find(r=>r.id===id).amount=a;save()}}
+function recDel(id){D.rec=D.rec.filter(r=>r.id!==id);save();renderRecs()}
+const list=v=>v.split(',').map(s=>s.trim()).filter(Boolean);
+function saveSet(e){
+  e.preventDefault();
+  D.people=[$('p0').value.trim()||'Moi',$('p1').value.trim()||'Conjoint(e)'];
+  const co=list($('co').value),ci=list($('ci').value);if(co.length)D.catsOut=co;if(ci.length)D.catsIn=ci;
+  localStorage.setItem('budget_sync',JSON.stringify({owner:$('so').value.trim(),repo:$('sr').value.trim(),token:$('st').value.trim()}));
+  dset.close();save();pull();
+}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='budget-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+function doImp(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tx))throw 0;if(!confirm('Remplacer toutes les données actuelles ?'))return;D={...def(),...d};save();dset.close()}catch{alert('Fichier invalide.')}};r.readAsText(f)}
+
+// ---- Synchro GitHub (dépôt privé) ----
+const SY=()=>{try{return JSON.parse(localStorage.getItem('budget_sync'))||{}}catch{return{}}};
+const syOn=()=>{const s=SY();return s.owner&&s.repo&&s.token};
+const api=()=>{const s=SY();return `https://api.github.com/repos/${s.owner}/${s.repo}/contents/budget.json`};
+const hd=()=>({Authorization:'Bearer '+SY().token,Accept:'application/vnd.github+json'});
+const dot=s=>{$('dot').style.background={ok:'#1d7a5a',sync:'#e0a526',err:'#c2413a'}[s]||'#9aa'};
+let pending=false,busy=false,timer;
+async function remote(){const r=await fetch(api()+'?t='+Date.now(),{headers:hd(),cache:'no-store'});if(r.status===404)return{sha:null,data:null};if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();return{sha:j.sha,data:JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))))}}
+async function pull(){
+  if(!syOn()||pending||busy)return;
+  try{const{data}=await remote();if(data&&data.updated>D.updated){D={...def(),...data};keep();render()}dot('ok')}catch(e){dot('err')}
+}
+function schedulePush(){if(!syOn())return;pending=true;clearTimeout(timer);timer=setTimeout(push,1500)}
+async function push(){
+  busy=true;dot('sync');
+  try{
+    const{sha,data}=await remote();
+    if(data&&data.updated>D.updated){D={...def(),...data};keep();render();pending=false;return}
+    const body={message:'maj budget',content:btoa(unescape(encodeURIComponent(JSON.stringify(D))))};if(sha)body.sha=sha;
+    const r=await fetch(api(),{method:'PUT',headers:{...hd(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw Error('HTTP '+r.status);pending=false;dot('ok');
+  }catch(e){dot('err');timer=setTimeout(push,8000)}finally{busy=false}
+}
+render();pull();setInterval(pull,20000);
+</script>
+</body>
+</html>
